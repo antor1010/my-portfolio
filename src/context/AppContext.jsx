@@ -29,7 +29,8 @@ export function AppProvider({ children }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
-  const setContent = useCallback((c) => { setContentRaw(c); setDirty(true) }, [])
+  // function dileo cholbe: setContent((prev) => next). Tate dhorapora click e purono state diye overwrite hobe na.
+  const setContent = useCallback((c) => { setContentRaw((prev) => (typeof c === 'function' ? c(prev) : c)); setDirty(true) }, [])
 
   const login = useCallback(async (pw) => {
     const ok = await backend.login(pw)

@@ -49,11 +49,29 @@ function ListNode({ value, onChange, path, name, schema }) {
     const kids = box.current?.querySelectorAll(':scope > .ad-item, :scope > .ad-row')
     const last = kids?.[kids.length - 1]
     if (!last) return
-    last.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
-    last.querySelector('input, textarea')?.focus({ preventScroll: true })
+    // scrollIntoView use kora jabe na: eta overflow:hidden window/desktop-keo scroll kore diye content lukiye dey.
+    const sc = last.closest('.ad-content')
+    if (sc) {
+      const r = last.getBoundingClientRect(), c = sc.getBoundingClientRect()
+      sc.scrollTop += r.top - c.top - Math.max(0, (c.height - r.height) / 2)
+    }
+    const f = last.querySelector('input, textarea')
+    if (f) setTimeout(() => f.focus({ preventScroll: true }), 0)
   }, [value.length])
 
-  const add = () => { grew.current = true; onChange([...value, clone(blank)]) }
+  // Last item already blank hole notun blank jog korbo na (bar bar click e blank jome jawa ar duplicate thamate),
+  // shudhu oi blank item e focus/scroll kore dibo.
+  const add = () => {
+    const last = value[value.length - 1]
+    if (value.length > 0 && isBlank(last, blank)) {
+      const kids = box.current?.querySelectorAll(':scope > .ad-item, :scope > .ad-row')
+      const el = kids?.[kids.length - 1]
+      el?.querySelector('input, textarea')?.focus({ preventScroll: true })
+      return
+    }
+    grew.current = true
+    onChange([...value, clone(blank)])
+  }
   const set = (i, nv) => onChange(value.map((x, j) => (j === i ? nv : x)))
   const remove = (i) => onChange(value.filter((_, j) => j !== i))
   const move = (i, d) => {
@@ -107,7 +125,7 @@ function Node({ value, onChange, path }) {
     return isIndex || !name ? <div className="ad-obj">{body}</div> : <fieldset className="ad-obj"><legend>{human(name)}</legend>{body}</fieldset>
   }
 
-  const v = value ?? ''
+  const v = typeof value === 'string' ? value : value == null ? '' : String(value)
   const area = name === 'description' || v.length > 70
   return (
     <label className="ad-field">
@@ -236,7 +254,7 @@ export default function Admin({ tab: initialTab }) {
   }
 
   return (
-    <div className="admin">
+    <div className="admin" onKeyDown={(e) => e.stopPropagation()}>
       <div className="ad-side">
         <div className="ad-pub">
           <button className="primary" disabled={!dirty || status?.t === 'busy'} onClick={doPublish}>{status?.t === 'busy' ? 'Publishing...' : '⬆ Publish'}</button>
@@ -254,7 +272,7 @@ export default function Admin({ tab: initialTab }) {
           ) : tab === 'cv' ? (
             <CvEditor />
           ) : (
-            <Node value={content[tab]} path={[tab]} onChange={(nv) => setContent({ ...content, [tab]: nv })} />
+            <Node value={content[tab]} path={[tab]} onChange={(nv) => setContent((c) => ({ ...c, [tab]: nv }))} />
           )}
         </div>
         <div className="ad-footer">

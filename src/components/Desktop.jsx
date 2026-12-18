@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FaExpand, FaCompress } from '../lib/svgIcons'
+import { FaExpand, FaCompress, FaGlobe, FaTerminal } from '../lib/svgIcons'
 import { useApp } from '../context/AppContext'
 import { DesktopCtx } from '../context/DesktopContext'
 import { DOCS } from '../lib/docs'
@@ -25,6 +25,9 @@ const APPS = {
   cv: { title: () => 'CV.pdf - Document Viewer', w: 820, h: 600, key: () => 'cv' },
   admin: { title: () => 'root@kali: Admin Panel', w: 940, h: 600, key: () => 'admin' },
 }
+
+// Browser ar Terminal er nijossho icon; baki gulo folder icon-i thakbe.
+const APP_ICON = { browser: FaGlobe, terminal: FaTerminal }
 
 const ICONS_LEFT = [
   ['Browser', 'browser', {}],
@@ -122,7 +125,9 @@ export default function Desktop({ onPowerOff, onReboot }) {
 
   const icon = ([label, type, props]) => (
     <button key={label} className="icon" onClick={() => openApp(type, props)}>
-      <img src="/image/folder-icon.png" alt="" width="35" />
+      {APP_ICON[type]
+        ? (() => { const I = APP_ICON[type]; return <I className="app-svg" size={35} /> })()
+        : <img src="/image/folder-icon.png" alt="" width="35" />}
       <span>{label}</span>
     </button>
   )
