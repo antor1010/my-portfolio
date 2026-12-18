@@ -46,7 +46,12 @@ const skills = [
   { group: 'Platforms', items: ['TryHackMe', 'HackTheBox', 'HackerRank', 'GeeksforGeeks'] },
 ]
 
-const experience = [{ role: 'Cyber Security Intern', details: [] }]
+const experience = [{
+  role: 'Cyber Security Intern (Cyber Range - SOC Analyst) | IEM Kolkata',
+  details: [
+    'Worked in the Cyber Range as a SOC (Security Operations Center) Analyst and penetration tester.\nSet up servers and the SOC environment, and handled the related hands-on configuration work.\nCertificate:\nhttps://drive.google.com/file/d/1lXNqPVm13GDY7U1PJRI7proqD6n2m_5E/view?usp=sharing',
+  ],
+}]
 
 const certificates = [
   {

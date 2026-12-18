@@ -3,6 +3,8 @@ import { useApp } from '../context/AppContext'
 import { BrandIcon } from '../lib/icons'
 import { cld, labelFor, videoSource } from '../lib/media'
 import { switchView } from '../lib/device'
+import { experienceDetail } from '../lib/docs'
+import Line from '../components/Line'
 import {
   FaHouse, FaUser, FaCode, FaImages, FaEnvelope, FaFilePdf, FaDownload, FaArrowUpRightFromSquare, FaCertificate,
   FaBriefcase, FaGraduationCap, FaShieldHalved, FaToolbox, FaXmark, FaLocationDot, FaDesktop, FaChevronDown,
@@ -207,7 +209,10 @@ export default function MobileApp() {
         <Section id="exp" icon={FaBriefcase} title="Experience">
           <div className="m-timeline">
             {c.experience.map((e, i) => (
-              <div key={i} className="m-tl"><i /><b>{e.role}</b>{e.details.map((d, k) => <p key={k} className="m-p">{d}</p>)}</div>
+              <div key={i} className="m-tl">
+                <i /><b>{e.role}</b>
+                {e.details.map((d, k) => <div key={k} className="m-p"><Line line={experienceDetail(d)} /></div>)}
+              </div>
             ))}
             {!c.experience.length && <p className="m-p">Coming soon.</p>}
           </div>

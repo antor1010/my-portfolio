@@ -7,7 +7,16 @@ export const aboutLines = (c) => c.about.flatMap((p) => [p, ''])
 export const eduLines = (c) => c.education.flatMap((e) => [[T(e.degree, 'c-green bold')], ...e.lines, ''])
 export const interestLines = (c) => c.interests.flatMap((g) => [[T(g.group, 'c-green bold')], ...bullets(g.items), ''])
 export const skillLines = (c) => c.skills.flatMap((g) => [[T(g.group, 'c-green bold')], ...bullets(g.items), ''])
-export const expLines = (c) => c.experience.flatMap((e) => [[T(e.role, 'c-green bold')], ...e.details, ''])
+const experienceCertificate = /(https:\/\/drive\.google\.com\/file\/d\/1lXNqPVm13GDY7U1PJRI7proqD6n2m_5E\/view(?:\?[^\s<>"']*)?)(?=$|[\s<>"')])/g
+
+export function experienceDetail(detail) {
+  const segments = detail.split(experienceCertificate)
+  return segments.length === 1
+    ? detail
+    : segments.map((segment, index) => index % 2 === 0 ? segment : A('Click Photo', segment))
+}
+
+export const expLines = (c) => c.experience.flatMap((e) => [[T(e.role, 'c-green bold')], ...e.details.map(experienceDetail), ''])
 export const accountLines = (c) => c.accounts.map((a) => [T(a.name.padEnd(12), 'c-green'), A(a.url, a.url)])
 
 export function projectLines(p, category) {
