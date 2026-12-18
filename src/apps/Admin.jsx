@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { cleanUrl, labelFor } from '../lib/media'
 import { uploadEnabled, uploadFile } from '../lib/backend'
@@ -34,6 +34,63 @@ function Ctl({ i, n, move, remove }) {
   )
 }
 
+
+const isBlank = (item, blank) => item !== null && typeof item === 'object' && JSON.stringify(item) === JSON.stringify(blank)
+
+// List editor. Notun item add korle oi item e scroll kore first field e focus dey,
+// ar 20ta blank item jomle "Remove empty" diye ek click e muche fela jay.
+function ListNode({ value, onChange, path, name, schema }) {
+  const blank = BLANKS[schema] ?? ''
+  const box = useRef(null)
+  const grew = useRef(false)
+  useEffect(() => {
+    if (!grew.current) return
+    grew.current = false
+    const kids = box.current?.querySelectorAll(':scope > .ad-item, :scope > .ad-row')
+    const last = kids?.[kids.length - 1]
+    if (!last) return
+    last.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    last.querySelector('input, textarea')?.focus({ preventScroll: true })
+  }, [value.length])
+
+  const add = () => { grew.current = true; onChange([...value, clone(blank)]) }
+  const set = (i, nv) => onChange(value.map((x, j) => (j === i ? nv : x)))
+  const remove = (i) => onChange(value.filter((_, j) => j !== i))
+  const move = (i, d) => {
+    const j = i + d
+    if (j < 0 || j >= value.length) return
+    const c = [...value]
+    ;[c[i], c[j]] = [c[j], c[i]]
+    onChange(c)
+  }
+  const blanks = value.filter((x) => isBlank(x, blank)).length
+  return (
+    <div className="ad-list" ref={box}>
+      <div className="ad-list-title">
+        {human(name)} <small>({value.length})</small>
+        {blanks > 0 && <button className="del" style={{ marginLeft: 10 }} onClick={() => onChange(value.filter((x) => !isBlank(x, blank)))}>Remove {blanks} empty</button>}
+        {value.length > 3 && <button style={{ marginLeft: 10 }} onClick={add}>+ Add</button>}
+      </div>
+      {value.map((item, i) =>
+        typeof item === 'string' ? (
+          <div className="ad-row" key={i}>
+            {item.length > 70 || schema === 'about'
+              ? <textarea rows={Math.min(8, Math.ceil(item.length / 80) + 1)} value={item} onChange={(e) => set(i, e.target.value)} />
+              : <input value={item} onChange={(e) => set(i, e.target.value)} />}
+            <Ctl i={i} n={value.length} move={move} remove={remove} />
+          </div>
+        ) : (
+          <div className="ad-item" key={i}>
+            <div className="ad-bar"><b>{human(name)} #{i + 1}</b><Ctl i={i} n={value.length} move={move} remove={remove} /></div>
+            <Node value={item} path={[...path, i]} onChange={(nv) => set(i, nv)} />
+          </div>
+        )
+      )}
+      <button className="ad-add" onClick={add}>+ Add {human(name).toLowerCase()}</button>
+    </div>
+  )
+}
+
 // Generic editor: string / list / object jai hok, data er shape dekhei form banay.
 function Node({ value, onChange, path }) {
   const keys = path.filter((p) => typeof p === 'string')
@@ -41,39 +98,7 @@ function Node({ value, onChange, path }) {
   const schema = keys.join('.')
   const isIndex = typeof path[path.length - 1] === 'number'
 
-  if (Array.isArray(value)) {
-    const blank = BLANKS[schema] ?? ''
-    const set = (i, nv) => onChange(value.map((x, j) => (j === i ? nv : x)))
-    const remove = (i) => onChange(value.filter((_, j) => j !== i))
-    const move = (i, d) => {
-      const j = i + d
-      if (j < 0 || j >= value.length) return
-      const c = [...value]
-      ;[c[i], c[j]] = [c[j], c[i]]
-      onChange(c)
-    }
-    return (
-      <div className="ad-list">
-        <div className="ad-list-title">{human(name)} <small>({value.length})</small></div>
-        {value.map((item, i) =>
-          typeof item === 'string' ? (
-            <div className="ad-row" key={i}>
-              {item.length > 70 || schema === 'about'
-                ? <textarea rows={Math.min(8, Math.ceil(item.length / 80) + 1)} value={item} onChange={(e) => set(i, e.target.value)} />
-                : <input value={item} onChange={(e) => set(i, e.target.value)} />}
-              <Ctl i={i} n={value.length} move={move} remove={remove} />
-            </div>
-          ) : (
-            <div className="ad-item" key={i}>
-              <div className="ad-bar"><b>{human(name)} #{i + 1}</b><Ctl i={i} n={value.length} move={move} remove={remove} /></div>
-              <Node value={item} path={[...path, i]} onChange={(nv) => set(i, nv)} />
-            </div>
-          )
-        )}
-        <button className="ad-add" onClick={() => onChange([...value, clone(blank)])}>+ Add {human(name).toLowerCase()}</button>
-      </div>
-    )
-  }
+  if (Array.isArray(value)) return <ListNode value={value} onChange={onChange} path={path} name={name} schema={schema} />
 
   if (value && typeof value === 'object') {
     const body = Object.keys(value).map((k) => (
@@ -213,6 +238,11 @@ export default function Admin({ tab: initialTab }) {
   return (
     <div className="admin">
       <div className="ad-side">
+        <div className="ad-pub">
+          <button className="primary" disabled={!dirty || status?.t === 'busy'} onClick={doPublish}>{status?.t === 'busy' ? 'Publishing...' : '⬆ Publish'}</button>
+          <small className={dirty ? 'c-yellow' : 'c-dim'}>{dirty ? '● unpublished' : '✓ published'}</small>
+          {status && status.t !== 'busy' && <small className={`ad-status ${status.t}`}>{status.m}</small>}
+        </div>
         {TABS.map(([id, label]) => (
           <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
         ))}
@@ -228,10 +258,10 @@ export default function Admin({ tab: initialTab }) {
           )}
         </div>
         <div className="ad-footer">
+          <button className="primary" disabled={!dirty || status?.t === 'busy'} onClick={doPublish}>Publish</button>
           <span className={dirty ? 'c-yellow' : 'c-dim'}>{dirty ? '● unpublished changes' : 'all changes published'}</span>
           {status && <span className={`ad-status ${status.t}`}>{status.m}</span>}
           <span className="grow" />
-          <button className="primary" disabled={!dirty || status?.t === 'busy'} onClick={doPublish}>Publish</button>
           <button className="del" onClick={() => { logout(); }}>Logout root</button>
         </div>
       </div>

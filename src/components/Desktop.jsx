@@ -101,7 +101,7 @@ export default function Desktop({ onPowerOff, onReboot }) {
   const move = useCallback((id, x, y) => {
     const maxX = window.innerWidth - 80
     const maxY = window.innerHeight - TASKBAR_H - 40
-    setWins((ws) => ws.map((w) => (w.id === id ? { ...w, x: Math.min(maxX, Math.max(-(w.w - 120), x)), y: Math.min(maxY, Math.max(PANEL_H, y)) } : w)))
+    setWins((ws) => ws.map((w) => (w.id === id ? { ...w, x: Math.min(Math.max(10, window.innerWidth - Math.min(w.w, window.innerWidth) - 10), Math.max(-(w.w - 120), x)), y: Math.min(maxY, Math.max(PANEL_H, y)) } : w)))
   }, [])
 
   const ctx = useMemo(() => ({ openApp, closeWin, setTitle, powerOff: onPowerOff, reboot: onReboot }), [openApp, closeWin, setTitle, onPowerOff, onReboot])

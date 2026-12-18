@@ -11,13 +11,15 @@ export function AppProvider({ children }) {
   const [dirty, setDirty] = useState(false)
   const [isRoot, setIsRoot] = useState(false)
   const saved = useRef(content) // last published/loaded version
+  const dirtyRef = useRef(false)
+  dirtyRef.current = dirty
 
   useEffect(() => {
     backend.loadContent().then((remote) => {
       if (!remote) return
       const merged = normalize({ ...defaultContent, ...remote })
       saved.current = merged
-      setContentRaw(merged)
+      if (!dirtyRef.current) setContentRaw(merged) // edit cholar somoy remote load eshe edit mushe dibe na
     }).catch((e) => console.warn('content load failed, using defaults:', e))
   }, [])
 

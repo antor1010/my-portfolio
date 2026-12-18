@@ -212,6 +212,9 @@ img { max-width: 100%; }
 /* ---------- admin panel ---------- */
 .admin { display: flex; height: 100%; background: #0d1014; color: #d7dde5; font-size: 0.82rem; }
 .ad-side { flex: none; width: 130px; background: #12151a; border-right: 1px solid #262a32; overflow-y: auto; }
+.ad-pub { padding: 8px; border-bottom: 1px solid #262a32; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; background: #12151a; z-index: 1; }
+.ad-pub button { text-align: center !important; padding: 7px !important; border-bottom: 0 !important; }
+.ad-pub .primary { background: #1a7f4b !important; color: #fff !important; }
 .ad-side button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #9aa4b2; padding: 8px 12px; border-bottom: 1px solid #1c2027; }
 .ad-side button.active { background: #2a1517; color: #ff8a84; }
 .ad-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
